@@ -187,8 +187,8 @@ Jogos educativos para crianças. Sem anúncios, sem cobrança, funciona offline.
 ### Descrição completa — a publicada
 
 Copiada da Play Console em 24/10/2026, com uma troca só: *lumicoins* virou
-*mundis*, como no app desde a v1.5.7. **Na loja ainda está lumicoins** — trocar
-depois da aprovação, para não abrir outra revisão no meio desta.
+*mundis*, como no app desde a v1.5.7. Na loja, a troca foi enviada para
+revisão em 07/11/2026, depois da aprovação do app.
 
 ```
 O Clarim é um hub de jogos educativos para crianças do pré-escolar ao 5º ano, feito por uma família e oferecido de graça a outras famílias.
