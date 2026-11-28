@@ -1415,12 +1415,17 @@ function AppInterno() {
           titulo: t.games[PZL_JOGO[pzlTema]], icone: PZL_ICONE[pzlTema], temSecao, comprarSecao }} />}
         {screen === "pzl" && pzl && <PuzzleGame {...{ t, nivel: pzl.nivel, fonte: pzl.fonte, ordem: pzl.ordem, bordas: pzl.bordas,
           onFinish: fimQuebra, onQuit: () => setScreen("pzlLevels") }} />}
+        {/* O placar embaixo do tabuleiro montado: a figura que a criança
+            montou continua na tela, e não some atrás do troféu. */}
         {screen === "pzlResult" && pzl && (
-          <PlacarDeTempo {...{ t, st: pzl.st, reward: pzl.reward, recorde: pzl.recorde,
-            linha: `⏱️ ${tempoFmt(pzl.seg)} · ${t.pieces}: ${totalDePecas(pzl.nivel)}`,
-            aoRepetir: () => comecarQuebra(pzl.nivel, pzl.tema),
-            repetirBloqueado: coins < custoDoQuebra(pzlBest, pzl.tema, pzl.nivel),
-            aoSair: () => setScreen("pzlLevels") }} />
+          <PuzzleGame {...{ t, nivel: pzl.nivel, fonte: pzl.fonte, ordem: pzl.ordem, bordas: pzl.bordas,
+            montado: true, segFinal: pzl.seg, onQuit: () => setScreen("pzlLevels") }}>
+            <PlacarDeTempo {...{ t, st: pzl.st, reward: pzl.reward, recorde: pzl.recorde,
+              linha: `⏱️ ${tempoFmt(pzl.seg)} · ${t.pieces}: ${totalDePecas(pzl.nivel)}`,
+              aoRepetir: () => comecarQuebra(pzl.nivel, pzl.tema),
+              repetirBloqueado: coins < custoDoQuebra(pzlBest, pzl.tema, pzl.nivel),
+              aoSair: () => setScreen("pzlLevels") }} />
+          </PuzzleGame>
         )}
         {screen === "familia" && <FamilyScreen {...{ t, lang, familia, setScreen, newProfile, presente, presentear, definirAno, momento, setMomento, momentoFeitoHoje, temNovidade, marcarNovidadeLida }} />}
         {screen === "caderno" && <CadernoScreen {...{ t, lang, caderno, setScreen, voltar: voltaPara,

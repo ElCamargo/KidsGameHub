@@ -170,7 +170,10 @@ function PecaDoQuebra({ fonte, p, cols, rows, style }) {
 }
 
 
-export function PuzzleGame({ t, nivel, fonte, ordem, bordas, onFinish, onQuit }) {
+/* `montado`: o mesmo tabuleiro, já completo, na tela do placar. A criança
+   montou a figura e quer continuar vendo a figura — o placar entra embaixo
+   (children), no lugar onde estavam as peças. */
+export function PuzzleGame({ t, nivel, fonte, ordem, bordas, onFinish, onQuit, montado, segFinal, children }) {
   const { cols, rows } = GRADES[nivel];
   const total = totalDePecas(nivel);
   const pecas = pecasDe(nivel);
@@ -182,21 +185,22 @@ export function PuzzleGame({ t, nivel, fonte, ordem, bordas, onFinish, onQuit })
     left: `${(x.col - sal) * 100 / cols}%`, top: `${(x.row - sal) * 100 / rows}%`,
     width: `${k * 100 / cols}%`, height: `${k * 100 / rows}%`,
   });
-  const [postas, setPostas] = useState([]);
-  const [seg, setSeg] = useState(0);
+  const [postas, setPostas] = useState(() => montado ? pecas.map(x => x.i) : []);
+  const [seg, setSeg] = useState(segFinal || 0);
   const [escolhida, setEscolhida] = useState(null);   // peça tocada, esperando o lugar
   const [arrasto, setArrasto] = useState(null);
   const [errou, setErrou] = useState(null);
   const tabuleiro = useRef(null);
 
   useEffect(() => {
+    if (montado) return;
     const id = setInterval(() => setSeg(x => x + 1), 1000);
     return () => clearInterval(id);
   }, []);
 
   useEffect(() => {
     // Um respiro antes do placar: a criança montou, ela quer ver montado.
-    if (postas.length === total) {
+    if (!montado && postas.length === total) {
       const id = setTimeout(() => onFinish(seg), 900);
       return () => clearTimeout(id);
     }
@@ -295,7 +299,7 @@ export function PuzzleGame({ t, nivel, fonte, ordem, bordas, onFinish, onQuit })
       </div>
 
       {/* A bandejinha, embaralhada uma vez só */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 7, justifyContent: "center", minHeight: altBandeja }}>
+      {!montado && <div style={{ display: "flex", flexWrap: "wrap", gap: 7, justifyContent: "center", minHeight: altBandeja }}>
         {faltam.map(i => (
           <div key={i} role="button" tabIndex={0} aria-label={`${t.pieces} ${i + 1}`}
             className={errou === i ? "shake" : ""}
@@ -337,7 +341,7 @@ export function PuzzleGame({ t, nivel, fonte, ordem, bordas, onFinish, onQuit })
               style={{ position: "absolute", inset: 0 }} />
           </div>
         ))}
-      </div>
+      </div>}
 
       {/* Os recortes. Um clipPath por peça, em coordenadas da própria caixa,
           para o mesmo desenho servir a peça grande do tabuleiro e a pequena
@@ -364,12 +368,14 @@ export function PuzzleGame({ t, nivel, fonte, ordem, bordas, onFinish, onQuit })
         </div>
       )}
 
-      <div style={{ textAlign: "center", color: "#C9D2FF", fontWeight: 800, fontSize: 12, marginTop: 12 }}>
-        {t.pieces}: {postas.length}/{total}
-      </div>
-      <div style={{ textAlign: "center", color: "#A7B3EA", fontWeight: 700, fontSize: 11, marginTop: 6, lineHeight: 1.6 }}>
-        {t.puzzleHow}
-      </div>
+      {montado ? children : <>
+        <div style={{ textAlign: "center", color: "#C9D2FF", fontWeight: 800, fontSize: 12, marginTop: 12 }}>
+          {t.pieces}: {postas.length}/{total}
+        </div>
+        <div style={{ textAlign: "center", color: "#A7B3EA", fontWeight: 700, fontSize: 11, marginTop: 6, lineHeight: 1.6 }}>
+          {t.puzzleHow}
+        </div>
+      </>}
       <div style={{ height: 16 }} />
     </div>
   );
