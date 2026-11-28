@@ -124,7 +124,7 @@ Detalhes e o histórico da decisão em
 | JavaScript comprimido | **261 KB**, em 3 pedaços |
 | Requisições a terceiros em execução | **0** |
 | Dados coletados | **0** |
-| Portão automático a cada alteração | 3 guardas de conteúdo + 189 testes |
+| Portão automático a cada alteração | 3 guardas de conteúdo + 207 testes |
 | Licença | Todos os direitos reservados — código à vista, não liberado (MIT até a v1.5.7) |
 
 ---
@@ -614,6 +614,11 @@ quebra-cabeça de madeira desde sempre.
 arrastar a peça até o lugar, ou tocar na peça e depois tocar no lugar. A
 segunda é a única que funciona por teclado e por toque assistido. Soltou perto,
 gruda. Errou, a peça treme e volta — sem punição, sem perder nada.
+
+**No fim, a figura montada fica na tela** (v1.5.9). O placar — estrelas,
+tempo, mundis, jogar de novo — aparece embaixo do tabuleiro, no lugar onde
+estava a bandejinha de peças, e não por cima dele. A criança montou a figura;
+tirar a figura dela bem na hora em que ficou pronta era tirar o prêmio.
 
 Estrelas pelo tempo, recorde por imagem e nível, e montar de novo depois das
 três estrelas é de graça. A ficha do responsável conta as partidas na coluna 🧩.
@@ -1218,11 +1223,11 @@ funções e mais nada.
 
 | | Tamanho | O que é |
 |---|---|---|
-| `src/App.jsx` | 1.378 linhas | o miolo: estado do jogador, gravação e qual tela aparece |
+| `src/App.jsx` | 1.490 linhas | o miolo: estado do jogador, gravação e qual tela aparece |
 | `src/telas/*.jsx` | 10 arquivos | uma tela por assunto — jogo, hub, família, memória, quebra-cabeça… |
 | `src/lib/*.js` | 13 arquivos | as regras: catálogo, rodadas, escola, revisão, som, voz, quebra-cabeça |
 | `src/data/*.js` | 17 arquivos | **só dados** — perguntas, textos, países, desenhos, devocionais |
-| `tests/*.test.mjs` | 189 testes | conteúdo, idiomas, geografia, desenhos, voz, contas, revisão, escola |
+| `tests/*.test.mjs` | 207 testes | conteúdo, idiomas, geografia, desenhos, voz, contas, revisão, escola |
 | `scripts/check-*.mjs` | 3 guardas | rodam antes de todo `dev` e `build` |
 
 A separação não é estética: um pastor consegue revisar
@@ -1449,7 +1454,7 @@ O ícone aparece junto dos outros apps e abre em tela cheia, sem barra de navega
 
 ```
 src/
-  App.jsx          o miolo: estado do jogador, gravação e qual tela aparece (1.378 linhas)
+  App.jsx          o miolo: estado do jogador, gravação e qual tela aparece (1.490 linhas)
   main.jsx         ponto de entrada
   telas/           uma tela por assunto — ver a ADR 0005
     base.jsx           avatar, botão, moeda, topo, mascote, e os hooks de voz e som
