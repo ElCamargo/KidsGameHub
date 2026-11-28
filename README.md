@@ -617,7 +617,8 @@ gruda. Errou, a peça treme e volta — sem punição, sem perder nada.
 
 **No fim, a figura montada fica na tela** (v1.5.9). O placar — estrelas,
 tempo, mundis, jogar de novo — aparece embaixo do tabuleiro, no lugar onde
-estava a bandejinha de peças, e não por cima dele. A criança montou a figura;
+estava a bandejinha de peças, e não por cima dele — compacto, com o troféu
+ao lado do elogio e os dois botões na mesma linha, para caber sem rolar. A criança montou a figura;
 tirar a figura dela bem na hora em que ficou pronta era tirar o prêmio.
 
 Estrelas pelo tempo, recorde por imagem e nível, e montar de novo depois das

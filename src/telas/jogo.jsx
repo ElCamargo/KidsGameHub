@@ -491,23 +491,33 @@ export function PlacarDaRevisao({ t, round, aoSair }) {
 /* O fim de uma partida contra o relógio. Memória e quebra-cabeça acabam com a
    mesma pergunta — quantas estrelas, em quanto tempo, quanto rendeu —, então
    acabam na mesma tela. */
-export function PlacarDeTempo({ t, st, reward, recorde, linha, aoRepetir, repetirBloqueado, aoSair }) {
+/* `compacto`: embaixo do quebra-cabeça montado. O tabuleiro já ocupa meia
+   tela, e o placar tem que caber no resto sem rolar — então o troféu vai
+   para o lado do elogio e os dois botões dividem a mesma linha. */
+export function PlacarDeTempo({ t, st, reward, recorde, linha, aoRepetir, repetirBloqueado, aoSair, compacto }) {
   // Sorteado uma vez: se fosse no corpo, trocaria a cada redesenho da tela.
   const [frase] = useState(() => elogio(t, st));
+  const trofeu = st === 3 ? "🏆" : st ? "🎉" : "💪";
   return (
-    <div style={{ paddingTop: 20 }}>
-      <div className="card pop" style={{ padding: 22, textAlign: "center" }}>
-        <div style={{ fontSize: 54 }}>{st === 3 ? "🏆" : st ? "🎉" : "💪"}</div>
-        <div className="display" style={{ fontSize: 26, color: "#1B2A6B" }}>{frase}</div>
-        <div style={{ color: "#8B93AD", fontWeight: 800, fontSize: 12, marginTop: 2 }}>{t.roundOver}</div>
-        <div style={{ display: "flex", justifyContent: "center", gap: 4, margin: "10px 0 6px" }}>
-          {[1, 2, 3].map(i => <span key={i} style={{ fontSize: 34, opacity: st >= i ? 1 : .2 }}>⭐</span>)}
+    <div style={{ paddingTop: compacto ? 0 : 20 }}>
+      <div className="card pop" style={{ padding: compacto ? "12px 14px" : 22, textAlign: "center" }}>
+        {compacto ? (
+          <div className="display" style={{ fontSize: 22, color: "#1B2A6B" }}>
+            <span style={{ fontSize: 30, verticalAlign: "middle", marginRight: 6 }}>{trofeu}</span>{frase}
+          </div>
+        ) : <>
+          <div style={{ fontSize: 54 }}>{trofeu}</div>
+          <div className="display" style={{ fontSize: 26, color: "#1B2A6B" }}>{frase}</div>
+          <div style={{ color: "#8B93AD", fontWeight: 800, fontSize: 12, marginTop: 2 }}>{t.roundOver}</div>
+        </>}
+        <div style={{ display: "flex", justifyContent: "center", gap: 4, margin: compacto ? "4px 0 2px" : "10px 0 6px" }}>
+          {[1, 2, 3].map(i => <span key={i} style={{ fontSize: compacto ? 26 : 34, opacity: st >= i ? 1 : .2 }}>⭐</span>)}
         </div>
-        <div style={{ color: "#6C7695", fontWeight: 800, fontSize: 13, marginBottom: 14 }}>
+        <div style={{ color: "#6C7695", fontWeight: 800, fontSize: compacto ? 12 : 13, marginBottom: compacto ? 6 : 14 }}>
           {linha}{recorde ? ` · 🏆 ${t.newRecord}` : ""}
         </div>
-        <div className="display" style={{ fontSize: 22, color: "#F9A826", marginBottom: 16 }}>🪙 {reward}</div>
-        <div style={{ display: "grid", gap: 9 }}>
+        <div className="display" style={{ fontSize: compacto ? 19 : 22, color: "#F9A826", marginBottom: compacto ? 10 : 16 }}>🪙 {reward}</div>
+        <div style={{ display: "grid", gap: 9, gridTemplateColumns: compacto ? "1fr 72px" : "1fr" }}>
           <Btn full color="#4C6FFF" onClick={aoRepetir} disabled={repetirBloqueado}>{t.again}</Btn>
           <Btn full color="#8B93AD" onClick={aoSair} rotulo={t.a11yBack}>←</Btn>
         </div>

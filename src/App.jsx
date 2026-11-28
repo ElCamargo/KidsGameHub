@@ -1420,7 +1420,7 @@ function AppInterno() {
         {screen === "pzlResult" && pzl && (
           <PuzzleGame {...{ t, nivel: pzl.nivel, fonte: pzl.fonte, ordem: pzl.ordem, bordas: pzl.bordas,
             montado: true, segFinal: pzl.seg, onQuit: () => setScreen("pzlLevels") }}>
-            <PlacarDeTempo {...{ t, st: pzl.st, reward: pzl.reward, recorde: pzl.recorde,
+            <PlacarDeTempo {...{ t, compacto: true, st: pzl.st, reward: pzl.reward, recorde: pzl.recorde,
               linha: `⏱️ ${tempoFmt(pzl.seg)} · ${t.pieces}: ${totalDePecas(pzl.nivel)}`,
               aoRepetir: () => comecarQuebra(pzl.nivel, pzl.tema),
               repetirBloqueado: coins < custoDoQuebra(pzlBest, pzl.tema, pzl.nivel),
