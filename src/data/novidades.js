@@ -16,6 +16,59 @@
  */
 export const NOVIDADES = [
   {
+    v: "1.6.0", d: "2026-11-29",
+    t: {
+      pt: {
+        titulo: "A família inteira numa cópia só",
+        itens: [
+          "Levar para outro aparelho agora deixa escolher quem vai junto, e salva todos num arquivo .zip só — fácil de mandar pelo WhatsApp",
+          "Restaurar abre o .zip direto, sem precisar descompactar, e traz todos os jogadores de uma vez",
+          "No fim do quebra-cabeça, a figura montada continua na tela, com o placar embaixo",
+        ],
+      },
+      en: {
+        titulo: "The whole family in a single copy",
+        itens: [
+          "Move to another device now lets you choose who goes along, and saves everyone in a single .zip file — easy to send by WhatsApp",
+          "Restore opens the .zip directly, no unzipping needed, and brings every player at once",
+          "When a puzzle is finished, the completed picture stays on screen, with the score below it",
+        ],
+      },
+      es: {
+        titulo: "Toda la familia en una sola copia",
+        itens: [
+          "Llevar a otro aparato ahora deja elegir quién va, y guarda a todos en un solo archivo .zip — fácil de mandar por WhatsApp",
+          "Restaurar abre el .zip directamente, sin descomprimir, y trae a todos los jugadores de una vez",
+          "Al terminar el rompecabezas, la figura armada sigue en la pantalla, con el marcador debajo",
+        ],
+      },
+      fr: {
+        titulo: "Toute la famille dans une seule copie",
+        itens: [
+          "Emporter sur un autre appareil permet maintenant de choisir qui part avec, et enregistre tout le monde dans un seul fichier .zip — facile à envoyer par WhatsApp",
+          "Restaurer ouvre le .zip directement, sans le décompresser, et ramène tous les joueurs d'un coup",
+          "À la fin du puzzle, l'image assemblée reste à l'écran, avec le score en dessous",
+        ],
+      },
+      de: {
+        titulo: "Die ganze Familie in einer Kopie",
+        itens: [
+          "Auf ein anderes Gerät mitnehmen lässt dich jetzt auswählen, wer mitkommt, und speichert alle in einer einzigen .zip-Datei — leicht per WhatsApp zu schicken",
+          "Wiederherstellen öffnet die .zip-Datei direkt, ohne Entpacken, und holt alle Spieler auf einmal",
+          "Am Ende des Puzzles bleibt das fertige Bild auf dem Bildschirm, mit der Wertung darunter",
+        ],
+      },
+      it: {
+        titulo: "Tutta la famiglia in una sola copia",
+        itens: [
+          "Portare su un altro dispositivo ora permette di scegliere chi viene, e salva tutti in un unico file .zip — facile da mandare su WhatsApp",
+          "Ripristina apre il .zip direttamente, senza decomprimere, e riporta tutti i giocatori in una volta",
+          "Alla fine del puzzle, l'immagine completata resta sullo schermo, con il punteggio sotto",
+        ],
+      },
+    },
+  },
+  {
     v: "1.4.0", d: "2026-10-10",
     t: {
       pt: {

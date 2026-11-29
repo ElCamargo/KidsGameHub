@@ -50,8 +50,8 @@ export function Create({ t, lang, onLang, player, setPlayer, onDone, editando = 
             via o cadastro e achava que o progresso tinha sumido. */}
         {restaurar && (
           <>
-            <input ref={entrada} type="file" accept="application/json,.json" style={{ display: "none" }}
-              onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; restaurar(f); }} />
+            <input ref={entrada} type="file" accept="application/json,.json,application/zip,.zip" multiple style={{ display: "none" }}
+              onChange={e => { const fs = [...(e.target.files || [])]; e.target.value = ""; restaurar(fs); }} />
             <button onClick={() => entrada.current?.click()} className="chunky"
               style={{ marginTop: 10, marginLeft: 8, padding: "7px 16px", fontSize: 13, background: "rgba(255,255,255,.22)" }}>
               📥 {t.restoreTitle}
@@ -300,12 +300,24 @@ function SobreCarrossel({ t }) {
 }
 
 
-export function Profiles({ t, profiles, openProfile, newProfile, editProfile, deleteProfile, resetProfile, setScreen, comSenha, salvarCopia, restaurarCopia, som, trocarSom, somOk }) {
+export function Profiles({ t, profiles, openProfile, newProfile, editProfile, deleteProfile, resetProfile, setScreen, comSenha, salvarCopias, restaurarCopia, som, trocarSom, somOk }) {
   const [editing, setEditing] = useState(false);
   const [ask, setAsk] = useState(null);
   const [zerar, setZerar] = useState(null);
-  const [copiar, setCopiar] = useState(null);   // perfil esperando confirmação
   const [levar, setLevar] = useState(false);    // a porta de "levar para outro aparelho"
+  /* Quem vai na cópia. Começa com todos os que não têm senha marcados: o
+     caso comum é levar a família inteira. Perfil com senha só entra depois
+     dela — a tranca vale para copiar também. */
+  const [marcados, setMarcados] = useState(null);
+  const abrirLevar = () => { setMarcados(profiles.filter(p => !p.pin).map(p => p.id)); setLevar(true); };
+  function alternar(pr) {
+    if (marcados.includes(pr.id)) { setMarcados(m => m.filter(id => id !== pr.id)); return; }
+    if (!pr.pin) { setMarcados(m => [...m, pr.id]); return; }
+    // A senha abre por cima; o seletor fecha e volta depois, com a marcação.
+    setLevar(false);
+    comSenha(pr, () => { setMarcados(m => [...m, pr.id]); setLevar(true); });
+  }
+  const escolhidos = profiles.filter(p => marcados?.includes(p.id));
   const entrada = useRef(null);
   return (
     <div style={{ paddingTop: 24 }}>
@@ -380,9 +392,9 @@ export function Profiles({ t, profiles, openProfile, newProfile, editProfile, de
           botão não existe em CSS nenhum do projeto. Item de grid já estica
           sozinho para a coluna inteira. */}
       <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
-        <input ref={entrada} type="file" accept="application/json,.json" style={{ display: "none" }}
-          onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; restaurarCopia(f); }} />
-        <Btn small color="rgba(255,255,255,.2)" onClick={() => setLevar(true)}>
+        <input ref={entrada} type="file" accept="application/json,.json,application/zip,.zip" multiple style={{ display: "none" }}
+          onChange={e => { const fs = [...(e.target.files || [])]; e.target.value = ""; restaurarCopia(fs); }} />
+        <Btn small color="rgba(255,255,255,.2)" onClick={abrirLevar}>
           💾 {t.copyTitle}
         </Btn>
         <Btn small color="rgba(255,255,255,.2)" onClick={() => entrada.current?.click()}>
@@ -395,36 +407,35 @@ export function Profiles({ t, profiles, openProfile, newProfile, editProfile, de
           <div style={{ textAlign: "center" }}>
             <div style={{ fontSize: 40 }}>💾</div>
             <div className="display" style={{ color: "#1B2A6B", fontSize: 20, margin: "8px 0 6px" }}>{t.copyTitle}</div>
-            <div style={{ color: "#3B4468", fontWeight: 700, fontSize: 13, lineHeight: 1.6, marginBottom: 16 }}>
+            <div style={{ color: "#3B4468", fontWeight: 700, fontSize: 13, lineHeight: 1.6, marginBottom: 14 }}>
               {t.copyIntro}
             </div>
 
-            {/* Salvar: escolher de quem. A senha do responsável continua
-                valendo — é o comSenha que abre a confirmação. */}
             <div style={{ color: "#8B93AD", fontWeight: 900, fontSize: 11, letterSpacing: 1, marginBottom: 8 }}>
-              💾 {t.copySave}
+              {t.copyPick}
             </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
-              {profiles.map(pr => (
-                <button key={pr.id} className="card" onClick={() => { setLevar(false); comSenha(pr, setCopiar); }}
-                  style={{ border: "none", padding: "8px 10px", display: "grid", placeItems: "center", cursor: "pointer", minWidth: 84 }}>
-                  <Avatar a={pr.avatar} size={48} />
-                  <div className="display" style={{ color: "#1B2A6B", fontSize: 13, marginTop: 4 }}>{pr.name}</div>
-                </button>
-              ))}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginBottom: 12 }}>
+              {profiles.map(pr => {
+                const sim = marcados.includes(pr.id);
+                return (
+                  <button key={pr.id} className="card" onClick={() => alternar(pr)} aria-pressed={sim}
+                    style={{ position: "relative", border: `3px solid ${sim ? "#00B894" : "transparent"}`, padding: "8px 10px",
+                      display: "grid", placeItems: "center", cursor: "pointer", minWidth: 84, opacity: sim ? 1 : .55 }}>
+                    <span aria-hidden="true" style={{ position: "absolute", top: 4, right: 6, fontSize: 14 }}>
+                      {sim ? "✅" : pr.pin ? "🔒" : "⬜"}
+                    </span>
+                    <Avatar a={pr.avatar} size={48} />
+                    <div className="display" style={{ color: "#1B2A6B", fontSize: 13, marginTop: 4 }}>{pr.name}</div>
+                  </button>
+                );
+              })}
             </div>
-          </div>
-        </Modal>
-      )}
 
-      {copiar && (
-        <Modal onClose={() => setCopiar(null)}>
-          <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 40 }}>💾</div>
-            <div className="display" style={{ color: "#1B2A6B", fontSize: 20, margin: "8px 0 4px" }}>{t.copyTitle}</div>
-            <div style={{ color: "#3B4468", fontWeight: 700, fontSize: 13, lineHeight: 1.6, marginBottom: 10 }}>
-              {t.copyHint.replace("{quem}", copiar.name)}
-            </div>
+            {escolhidos.length > 0 && (
+              <div style={{ color: "#3B4468", fontWeight: 700, fontSize: 12, lineHeight: 1.6, marginBottom: 10 }}>
+                {t.copyHint.replace("{quem}", escolhidos.map(p => p.name).join(", "))}
+              </div>
+            )}
             {/* O caderno da criança vai junto. O adulto tem que saber disso
                 antes de mandar o arquivo por aí. */}
             <div style={{ background: "#FFF4E0", borderRadius: 14, padding: 10, color: "#6B4E00",
@@ -432,8 +443,11 @@ export function Profiles({ t, profiles, openProfile, newProfile, editProfile, de
               ⚠️ {t.copyWarn}
             </div>
             <div style={{ display: "flex", gap: 8 }}>
-              <Btn full small color="#8B93AD" onClick={() => setCopiar(null)}>{t.cancel}</Btn>
-              <Btn full small color="#00B894" onClick={() => { salvarCopia(copiar); setCopiar(null); }}>💾 {t.copySave}</Btn>
+              <Btn full small color="#8B93AD" onClick={() => setLevar(false)}>{t.cancel}</Btn>
+              <Btn full small color="#00B894" disabled={!escolhidos.length}
+                onClick={() => { salvarCopias(escolhidos); setLevar(false); }}>
+                💾 {t.copySave}{escolhidos.length > 1 ? ` (${escolhidos.length})` : ""}
+              </Btn>
             </div>
           </div>
         </Modal>
