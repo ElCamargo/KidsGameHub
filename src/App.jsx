@@ -15,7 +15,7 @@ import { estrelasDo, pecasDe, sortearBordas, totalDePecas } from "./lib/quebraca
 import { aRevisar, acertouNaRevisao, errouNaRevisao, guardarErro } from "./lib/revisao.js";
 import { ANIMAIS, BIBLIA_EMOJI, VOCAB, alvoDe, buildRound, nomeDaTrilha, quizDe, todosEmojis } from "./lib/rodadas.js";
 import { temSom } from "./lib/som.js";
-import { TAMANHO_MAX, baixar, juntarSave, lerCopia, montarCopia, nomeDoArquivo } from "./lib/transferir.js";
+import { TAMANHO_MAX, baixar, ehZip, juntarSave, lerCopia, lerZip, montarCopia, montarZip, nomeDoArquivo, nomesUnicos } from "./lib/transferir.js";
 import { perguntasParaTodos, vencedorDe } from "./lib/turma.js";
 import { iniciarVozes, parar as pararVoz, temVoz } from "./lib/voz.js";
 import { AVATAR_PADRAO, Btn, Marca, Modal, useSomDeFundo } from "./telas/base.jsx";
@@ -829,41 +829,69 @@ function AppInterno() {
      Sem conta e sem servidor: um arquivo que o responsável guarda e abre no
      aparelho novo. Ver src/lib/transferir.js para o que vai e o que não vai
      dentro dele. */
-  async function salvarCopia(pr) {
-    const save = await lerSave(pr.id);
-    const nome = nomeDoArquivo(pr.name);
-    const ok = await baixar(nome, JSON.stringify(montarCopia(pr, save), null, 1));
+  async function salvarCopias(lista) {
+    if (!lista.length) return;
+    // Um .zip com uma cópia por jogador: viaja como pacote só (ver montarZip).
+    const nomes = nomesUnicos(lista.map(pr => nomeDoArquivo(pr.name)));
+    const arquivos = [];
+    for (const [i, pr] of lista.entries())
+      arquivos.push({ nome: nomes[i], texto: JSON.stringify(montarCopia(pr, await lerSave(pr.id)), null, 1) });
+    const nome = `clarim-copia-${new Date().toISOString().slice(0, 10)}.zip`;
+    const ok = await baixar(nome, montarZip(arquivos));
     if (ok === null) return;           // fechou o menu sem salvar: nada a dizer
     setToast(ok ? `💾 ${nome}` : t.copyFail);
   }
 
-  async function restaurarCopia(arquivo) {
-    if (!arquivo) return;
-    if (arquivo.size > TAMANHO_MAX) { setToast(t.restoreErr.formato); return; }
-    let cru = "";
-    try { cru = await arquivo.text(); } catch { setToast(t.restoreErr.formato); return; }
+  /* Recebe um ou vários arquivos: o .zip inteiro, ou os .json que alguém já
+     descompactou e escolheu juntos. Cada cópia lá dentro passa por lerCopia
+     sozinha — uma estragada não impede as outras de chegar. */
+  async function restaurarCopia(entrada) {
+    const lista = [...(entrada?.length != null ? entrada : entrada ? [entrada] : [])];
+    if (!lista.length) return;
+    const textos = [];
+    let erro = null;
+    for (const arquivo of lista) {
+      if (arquivo.size > TAMANHO_MAX) { erro = "formato"; continue; }
+      try {
+        const bytes = new Uint8Array(await arquivo.arrayBuffer());
+        if (ehZip(bytes)) {
+          const dentro = await lerZip(bytes);
+          if (!dentro?.length) { erro = "formato"; continue; }
+          textos.push(...dentro.map(d => d.texto));
+        } else textos.push(new TextDecoder().decode(bytes));
+      } catch { erro = "formato"; }
+    }
 
-    const { erro, perfil, save } = lerCopia(cru);
-    if (erro) { setToast(t.restoreErr[erro] || t.restoreErr.formato); return; }
+    const lidos = [];
+    for (const cru of textos) {
+      const r = lerCopia(cru);
+      if (r.erro) erro = erro || r.erro; else lidos.push(r);
+    }
+    if (!lidos.length) { setToast(t.restoreErr[erro] || t.restoreErr.formato); return; }
 
     // Id novo sempre: restaurar nunca escreve por cima de quem já joga aqui.
-    const id = `p${Date.now()}`;
-    const completo = juntarSave(blankSave(), save);
+    // O índice no fim: no mesmo milissegundo, dois ids iguais seriam um só.
+    const base = Date.now();
+    const novos = lidos.map(({ perfil }, i) => ({ id: `p${base}${i ? `-${i}` : ""}`, ...perfil }));
     try {
-      await window.storage.set(`clarim:p:${id}`, JSON.stringify(completo));
-      const lista = [...profiles, { id, ...perfil }];
-      await window.storage.set("clarim:profiles", JSON.stringify(lista));
-      setProfiles(lista);
+      for (const [i, { save }] of lidos.entries())
+        await window.storage.set(`clarim:p:${novos[i].id}`, JSON.stringify(juntarSave(blankSave(), save)));
+      const todos = [...profiles, ...novos];
+      await window.storage.set("clarim:profiles", JSON.stringify(todos));
+      setProfiles(todos);
     } catch { setToast(t.restoreErr.formato); return; }
+
+    const nomes = novos.map(p => p.name).join(", ") + (erro ? " · ⚠️" : "");
     // A senha não viaja na cópia (ver lerCopia). Responsável restaurado
     // chegava aberto e sem aviso nenhum; agora cai direto na própria ficha,
     // onde fica o campo da senha nova.
-    if (perfil.papel === "pai") {
-      setToast(`✅ ${perfil.name} — ${t.pinRestored}`);
-      editProfile({ id, ...perfil });
+    const pai = novos.find(p => p.papel === "pai");
+    if (pai) {
+      setToast(`✅ ${nomes} — ${t.pinRestored}`);
+      editProfile(pai);
       return;
     }
-    setToast(`✅ ${perfil.name}`);
+    setToast(`✅ ${nomes}`);
     // Do primeiro acesso a cópia vem pelo cadastro: o jogador restaurado
     // aparece na tela de quem vai jogar, e não num cadastro em branco.
     setScreen("profiles");
@@ -1348,7 +1376,7 @@ function AppInterno() {
           } }} />}
         {screen === "profiles" && <Profiles {...{ t, profiles, openProfile, newProfile, editProfile, deleteProfile, resetProfile, setScreen, comSenha,
           som, trocarSom, somOk: temSom(),
-          salvarCopia, restaurarCopia }} />}
+          salvarCopias, restaurarCopia }} />}
         {screen === "gallery" && <Gallery {...{ t, gallery, setScreen, gerados, gerarMais, coins,
           abrirDesenho: (art, fills) => { setPintando({ art, fills }); setScreen("color"); } }} />}
         {screen === "color" && pintando && <Coloring {...{ t, art: pintando.art, fillsIniciais: pintando.fills,

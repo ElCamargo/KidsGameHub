@@ -124,7 +124,7 @@ Detalhes e o histórico da decisão em
 | JavaScript comprimido | **261 KB**, em 3 pedaços |
 | Requisições a terceiros em execução | **0** |
 | Dados coletados | **0** |
-| Portão automático a cada alteração | 3 guardas de conteúdo + 207 testes |
+| Portão automático a cada alteração | 3 guardas de conteúdo + 212 testes |
 | Licença | Todos os direitos reservados — código à vista, não liberado (MIT até a v1.5.7) |
 
 ---
@@ -428,6 +428,22 @@ Na tela de jogadores, 💾 e 📥 ficam **um embaixo do outro** desde a v1.5.4.
 Antes o 📥 morava dentro do 💾, e quem trazia três filhos abria "Levar para
 outro aparelho" três vezes para *trazer*, que é o contrário de levar.
 
+**A família inteira num arquivo só** (v1.6.0). 💾 abre uma tela de seleção
+com todos os jogadores — já marcados os que não têm senha; o responsável com
+🔒 só entra depois da senha dele — e salva **um `.zip`** com uma cópia `.json`
+por jogador. Antes eram três arquivos `.json` para três filhos, e `.json` pelo
+WhatsApp chega como documento de texto, com a extensão trocada ou separado no
+caminho; o `.zip` viaja como um pacote só. O 📥 aceita o `.zip` direto, sem
+descompactar, e também vários `.json` escolhidos de uma vez — cada cópia lá
+dentro é lida sozinha, e uma estragada não impede as outras de chegar.
+
+O zip é feito à mão, em [`src/lib/transferir.js`](src/lib/transferir.js), sem
+biblioteca: o app grava sem compressão (save é texto pequeno), e na leitura
+aceita também o zip recompactado no computador, pelo descompactador que o
+navegador já tem. A leitura é fronteira de confiança como o `.json`: no
+máximo 50 arquivos, e o total descompactado não passa do teto de 8 MB — zip
+pequeno que vira gigabytes ao abrir é truque velho.
+
 **Restaurar nunca escreve por cima.** Cria sempre um jogador novo, com
 identificador novo — quem já joga naquele aparelho continua intacto.
 
@@ -448,7 +464,7 @@ Por isso nada é aproveitado sem passar por `lerCopia`, que confere campo por
 campo, recorta o que é grande demais e **devolve só o que reconhece**: nome
 sem tamanho, avatar que não é objeto, papel inventado, idade de 9999 anos —
 tudo isso vira campo são ou vira recusa, nunca vira erro no meio da partida.
-São 7 testes só para isso, em
+São 7 testes só para isso, e mais 5 para o zip, em
 [`tests/transferir.test.mjs`](tests/transferir.test.mjs).
 
 ### A voz do Clarim
@@ -1224,11 +1240,11 @@ funções e mais nada.
 
 | | Tamanho | O que é |
 |---|---|---|
-| `src/App.jsx` | 1.490 linhas | o miolo: estado do jogador, gravação e qual tela aparece |
+| `src/App.jsx` | 1.518 linhas | o miolo: estado do jogador, gravação e qual tela aparece |
 | `src/telas/*.jsx` | 10 arquivos | uma tela por assunto — jogo, hub, família, memória, quebra-cabeça… |
 | `src/lib/*.js` | 13 arquivos | as regras: catálogo, rodadas, escola, revisão, som, voz, quebra-cabeça |
 | `src/data/*.js` | 17 arquivos | **só dados** — perguntas, textos, países, desenhos, devocionais |
-| `tests/*.test.mjs` | 207 testes | conteúdo, idiomas, geografia, desenhos, voz, contas, revisão, escola |
+| `tests/*.test.mjs` | 212 testes | conteúdo, idiomas, geografia, desenhos, voz, contas, revisão, escola |
 | `scripts/check-*.mjs` | 3 guardas | rodam antes de todo `dev` e `build` |
 
 A separação não é estética: um pastor consegue revisar
@@ -1455,7 +1471,7 @@ O ícone aparece junto dos outros apps e abre em tela cheia, sem barra de navega
 
 ```
 src/
-  App.jsx          o miolo: estado do jogador, gravação e qual tela aparece (1.490 linhas)
+  App.jsx          o miolo: estado do jogador, gravação e qual tela aparece (1.518 linhas)
   main.jsx         ponto de entrada
   telas/           uma tela por assunto — ver a ADR 0005
     base.jsx           avatar, botão, moeda, topo, mascote, e os hooks de voz e som

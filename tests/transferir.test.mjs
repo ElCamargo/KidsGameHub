@@ -8,7 +8,8 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { montarCopia, lerCopia, nomeDoArquivo, juntarSave, baixar, ehAppleMovel, MARCA, VERSAO } from "../src/lib/transferir.js";
+import { montarCopia, lerCopia, nomeDoArquivo, juntarSave, baixar, ehAppleMovel, MARCA, VERSAO, crc32, montarZip, lerZip, ehZip, nomesUnicos } from "../src/lib/transferir.js";
+import { deflateRawSync } from "node:zlib";
 
 const PERFIL = { name: "Bento", avatar: { skin: "#F2C9A0" }, papel: "filho", idade: 6, leitor: true, pin: "1234" };
 const SAVE = { coins: 320, stats: { rounds: 12 }, caderno: [{ d: "2026-09-01", t: "aprendi" }] };
@@ -187,4 +188,62 @@ test("no Android o menu Compartilhar nem é tentado", async () => {
   const { nav, chamadas } = aparelho(ANDROID, { toque: 5, share: () => undefined });
   await baixar("c.json", "{}", nav);   // sem document aqui, o download devolve false
   assert.equal(chamadas.length, 0);
+});
+
+
+/* ---------- várias cópias num .zip ---------- */
+
+test("crc32 bate com o valor de referência do formato", () => {
+  assert.equal(crc32(new TextEncoder().encode("123456789")), 0xCBF43926);
+});
+
+test("o zip que o app monta volta inteiro, com acento no nome e no conteúdo", async () => {
+  const arquivos = [
+    { nome: "clarim-joao-2026-11-29.json", texto: JSON.stringify(montarCopia({ name: "João" }, { coins: 9 })) },
+    { nome: "clarim-ana-2026-11-29.json", texto: "{\"caderno\":[\"maçã\"]}" },
+  ];
+  const zip = montarZip(arquivos);
+  assert.ok(ehZip(zip));
+  assert.deepEqual(await lerZip(zip), arquivos);
+  assert.equal(lerCopia((await lerZip(zip))[0].texto).perfil.name, "João");
+});
+
+test("dois filhos com o mesmo nome não viram o mesmo arquivo", () => {
+  assert.deepEqual(nomesUnicos(["a.json", "b.json", "a.json", "a.json"]), ["a.json", "b.json", "a-2.json", "a-3.json"]);
+});
+
+test("zip recompactado no computador (deflate) também é lido, e lixo do Mac fica de fora", async () => {
+  // Troca o método das entradas para deflate (8) e os dados pelos comprimidos.
+  const texto = JSON.stringify({ marca: MARCA, v: 1, perfil: { name: "Bia" }, save: { coins: 1 } });
+  const cheio = new TextEncoder().encode(texto), comp = deflateRawSync(cheio);
+  const nomes = ["clarim-bia.json", "__MACOSX/._clarim-bia.json"];
+  const enc = new TextEncoder(), partes = [], central = [];
+  let pos = 0;
+  for (const nome of nomes) {
+    const n = enc.encode(nome);
+    const l = Buffer.alloc(30);
+    l.writeUInt32LE(0x04034b50, 0); l.writeUInt16LE(20, 4); l.writeUInt16LE(8, 8);
+    l.writeUInt32LE(crc32(cheio), 14); l.writeUInt32LE(comp.length, 18); l.writeUInt32LE(cheio.length, 22);
+    l.writeUInt16LE(n.length, 26);
+    const c = Buffer.alloc(46);
+    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(8, 10);
+    c.writeUInt32LE(crc32(cheio), 16); c.writeUInt32LE(comp.length, 20); c.writeUInt32LE(cheio.length, 24);
+    c.writeUInt16LE(n.length, 28); c.writeUInt32LE(pos, 42);
+    partes.push(l, n, comp); central.push(c, n);
+    pos += 30 + n.length + comp.length;
+  }
+  const tc = central.reduce((s, x) => s + x.length, 0);
+  const f = Buffer.alloc(22);
+  f.writeUInt32LE(0x06054b50, 0); f.writeUInt16LE(nomes.length, 8); f.writeUInt16LE(nomes.length, 10);
+  f.writeUInt32LE(tc, 12); f.writeUInt32LE(pos, 16);
+  const zip = new Uint8Array(Buffer.concat([...partes, ...central, f]));
+  assert.deepEqual(await lerZip(zip), [{ nome: "clarim-bia.json", texto }]);
+  // O teto vale para o que sai descompactado, não para o tamanho do zip.
+  assert.deepEqual(await lerZip(zip, 10), []);
+});
+
+test("arquivo que não é zip não é lido como zip", async () => {
+  const lixo = new TextEncoder().encode("{\"nao\":\"zip\"}");
+  assert.equal(ehZip(lixo), false);
+  assert.equal(await lerZip(lixo), null);
 });
