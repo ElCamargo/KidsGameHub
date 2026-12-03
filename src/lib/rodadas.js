@@ -1207,7 +1207,7 @@ const QUIZZES = {
   aliteracao: { icone: "👂", cor: "#00C2CB", nome: t => t.games.aliteracao, montar: (st, t) => montarRodadaAliteracao(st, t) },
   leitura: { icone: "📖", cor: "#8D6E3A", nome: t => t.games.leitura, montar: (st, t) => montarRodadaLeitura(st, t) },
   ortografia: { icone: "📝", cor: "#E84393", nome: t => t.games.ortografia, montar: (st, t) => montarRodadaOrtografia(st, t) },
-  problema: { icone: "🧩", cor: "#F9A826", nome: t => t.games.problema, montar: (st, t) => montarRodadaProblema(st, t) },
+  problema: { icone: "🤔", cor: "#F9A826", nome: t => t.games.problema, montar: (st, t) => montarRodadaProblema(st, t) },
   corpo: { icone: "🧪", cor: "#00C2CB", nome: t => t.games.corpo, montar: (st, t) => montarRodadaCorpo(st, t) },
   brasil: { icone: "🇧🇷", cor: "#00B894", nome: t => t.games.brasil, montar: (st, t, lang, cont, quem) => montarRodadaBrasil(st, t, quem?.estado) },
   tabuada: { icone: "✖️", cor: "#E84393", nome: t => t.games.tabuada, montar: (st, t) => montarRodadaTabuada(st, t) },
