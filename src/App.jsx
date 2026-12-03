@@ -8,7 +8,7 @@ import { LANG_CATALOG, T } from "./data/textos.js";
 import { QUANTAS_DITADO, QUANTAS_PALAVRAS, estrelasDaPalavra, montarRodadaDitado, montarRodadaPalavras } from "./lib/alfabetizacao.js";
 import { QUANTAS_CONTAS, montarRodadaContas } from "./lib/contas.js";
 import { ContaGame } from "./telas/conta.jsx";
-import { CNT_PRECO, DIT_PRECO, PAL_PRECO, ACHIEVEMENTS, CATALOG, DIFFS, ECON, JOGOS_GRATIS, JOGOS_POR_VOZ, MEM_LEVELS, PRECO_GERAR, PZL_ICONE, PZL_JOGO, PZL_TEMAS, ROUTE, SEMANAS_GUARDADAS, SEMANA_VAZIA, TELAS_SEM_SOM, bandFor, custoDaFase, custoDaMemoria, custoDaPalavra, custoDoQuebra, deviceLang, diaISO, ehIOS, ehLeitor, escadaDe, jaInstalado, jogosGratisPara, loadLang, memEstrelas, precoDe, premioDe, semanaAtual, shuffle, tempoFmt, totalDe } from "./lib/catalogo.js";
+import { CNT_PRECO, DIT_PRECO, PAL_PRECO, ACHIEVEMENTS, CATALOG, DIFFS, ECON, JOGOS_GRATIS, JOGOS_POR_VOZ, MEM_LEVELS, PRECO_GERAR, PZL_JOGO, PZL_TEMAS, ROUTE, SEMANAS_GUARDADAS, SEMANA_VAZIA, TELAS_SEM_SOM, bandFor, custoDaFase, custoDaMemoria, custoDaPalavra, custoDoQuebra, deviceLang, diaISO, ehIOS, ehLeitor, escadaDe, jaInstalado, jogosGratisPara, loadLang, memEstrelas, precoDe, premioDe, semanaAtual, shuffle, tempoFmt, totalDe } from "./lib/catalogo.js";
 import { anoPorIdade, faseDeEntrada } from "./lib/escola.js";
 import { migrarMemBest } from "./lib/memoria.js";
 import { estrelasDo, pecasDe, sortearBordas, totalDePecas } from "./lib/quebracabeca.js";
@@ -1393,7 +1393,7 @@ function AppInterno() {
         {screen === "memLevels" && <MemLevels {...{ t, coins, memBest, setScreen, comecar: comecarMemoria, tema: memTema, temSecao, comprarSecao,
           titulo: alvoDe(memTema) ? `${t.games.wordMem} · ${LANG_CATALOG[alvoDe(memTema)]}`
             : { flags: t.games.memory, animals: t.games.animals, arts: t.games.artMem, bible: t.games.bibleMem }[memTema],
-          icone: alvoDe(memTema) ? "🃏" : { flags: "🧠", animals: "🐾", arts: "🧩", bible: "🕊️" }[memTema],
+          icone: alvoDe(memTema) ? "🃏" : { flags: "🧠", animals: "🐾", arts: "🃏", bible: "🕊️" }[memTema],
           turma, pedirTurma: () => setEscolhendoTurma(true), sairDaTurma: () => setTurma(null) }} />}
         {escolhendoTurma && (
           <EscolherTurma {...{ t, perfis: profiles.filter(pr => pr.id !== activeId),
@@ -1440,7 +1440,7 @@ function AppInterno() {
             aoSair: () => setScreen(modoDaPalavra().tela) }} />
         )}
         {screen === "pzlLevels" && <PuzzleLevels {...{ t, coins, pzlBest, setScreen, comecar: comecarQuebra, tema: pzlTema,
-          titulo: t.games[PZL_JOGO[pzlTema]], icone: PZL_ICONE[pzlTema], temSecao, comprarSecao }} />}
+          titulo: t.games[PZL_JOGO[pzlTema]], icone: "🧩", temSecao, comprarSecao }} />}
         {screen === "pzl" && pzl && <PuzzleGame {...{ t, nivel: pzl.nivel, fonte: pzl.fonte, ordem: pzl.ordem, bordas: pzl.bordas,
           onFinish: fimQuebra, onQuit: () => setScreen("pzlLevels") }} />}
         {/* O placar embaixo do tabuleiro montado: a figura que a criança

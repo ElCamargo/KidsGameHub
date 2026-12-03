@@ -95,16 +95,16 @@ export const CATALOG = [
   ]},
   { id: "math", icon: "🔢", color: "#F9A826", games: [
       { id: "count", icon: "🧮", color: "#F9A826", preco: 0, leitura: false, ready: true },
-      { id: "mathPuzzle", icon: "🔟", color: "#00B894", preco: 150, leitura: false, ready: true },
+      { id: "mathPuzzle", icon: "🧩", color: "#00B894", preco: 150, leitura: false, ready: true },
       { id: "tabuada", icon: "✖️", color: "#E84393", preco: 200, leitura: false, ready: true },
       { id: "horas", icon: "🕐", color: "#6A5AE0", preco: 300, leitura: false, ready: true },
       { id: "dinheiro", icon: "💰", color: "#00B894", preco: 400, leitura: false, ready: true },
-      { id: "problema", icon: "🧩", color: "#F9A826", preco: 500, leitura: true, vozBasta: true, ready: true },
+      { id: "problema", icon: "🤔", color: "#F9A826", preco: 500, leitura: true, vozBasta: true, ready: true },
       { id: "conta", icon: "➕", color: "#4C6FFF", preco: 550, leitura: false, ready: true },
   ]},
   { id: "nature", icon: "🦁", color: "#00C2CB", games: [
       { id: "animals", icon: "🐾", color: "#00C2CB", preco: 0, leitura: false, ready: true },
-      { id: "animalPuzzle", icon: "🦓", color: "#F9A826", preco: 200, leitura: false, ready: true },
+      { id: "animalPuzzle", icon: "🧩", color: "#F9A826", preco: 200, leitura: false, ready: true },
       { id: "animalQuiz", icon: "🦉", color: "#00B894", preco: 300, leitura: true, vozBasta: true, ready: true },
       { id: "sciAnimals", icon: "🔬", color: "#6A5AE0", preco: 600, leitura: true, ready: true },
       { id: "corpo", icon: "🧪", color: "#00C2CB", preco: 350, leitura: true, vozBasta: true, ready: true },
@@ -112,17 +112,17 @@ export const CATALOG = [
   { id: "art", icon: "🎨", color: "#E84393", games: [
       { id: "color", icon: "🖍️", color: "#E84393", preco: 0, leitura: false, ready: true },
       { id: "colors", icon: "🌈", color: "#F9A826", preco: 200, leitura: true, vozBasta: true, ready: true },
-      { id: "artPuzzle", icon: "🖼️", color: "#00C2CB", preco: 350, leitura: false, ready: true },
-      { id: "artMem", icon: "🧩", color: "#9B59B6", preco: 500, leitura: false, ready: true },
+      { id: "artPuzzle", icon: "🧩", color: "#00C2CB", preco: 350, leitura: false, ready: true },
+      { id: "artMem", icon: "🃏", color: "#9B59B6", preco: 500, leitura: false, ready: true },
   ]},
   { id: "eng", icon: "🔤", color: "#4C6FFF", games: [
       { id: "words", icon: "🔤", color: "#4C6FFF", preco: 0, leitura: true, ready: true },
-      { id: "wordPuzzle", icon: "🔠", color: "#00C2CB", preco: 250, leitura: true, ready: true },
+      { id: "wordPuzzle", icon: "🧩", color: "#00C2CB", preco: 250, leitura: true, ready: true },
       { id: "wordMem", icon: "🃏", color: "#6A5AE0", preco: 350, leitura: true, ready: true },
   ]},
   { id: "faith", icon: "✝️", color: "#8D6E3A", games: [
       { id: "bible", icon: "✝️", color: "#8D6E3A", preco: 0, leitura: true, ready: true },
-      { id: "biblePuzzle", icon: "🕯️", color: "#F9A826", preco: 250, leitura: false, ready: true },
+      { id: "biblePuzzle", icon: "🧩", color: "#F9A826", preco: 250, leitura: false, ready: true },
       { id: "bibleMem", icon: "🕊️", color: "#00C2CB", preco: 350, leitura: false, ready: true },
   ]},
 ];
@@ -193,7 +193,6 @@ export const CNT_PRECO  = { easy: 0, medium: 100, hard: 150, genius: 250, mestre
    imagem: arquivo de bandeira, desenho pintado, ou cartaz de figuras. */
 export const PZL_TEMAS = { puzzle: "flags", artPuzzle: "art", animalPuzzle: "animals", biblePuzzle: "bible", wordPuzzle: "words", mathPuzzle: "math" };
 
-export const PZL_ICONE = { flags: "🧩", art: "🖼️", animals: "🦓", bible: "🕯️", words: "🔠", math: "🔟" };
 
 export const PZL_JOGO = { flags: "puzzle", art: "artPuzzle", animals: "animalPuzzle", bible: "biblePuzzle", words: "wordPuzzle", math: "mathPuzzle" };
 
@@ -487,7 +486,7 @@ export const ACHIEVEMENTS = [
 
   /* --- memória --- */
   { id: "mem1", cat: "mem", n: 1, icon: "🃏", pt: "Primeira memória", en: "First memory game", es: "Primera memoria", test: s => s.memRounds >= 1 },
-  { id: "mem3s", cat: "mem", n: 2, icon: "🧩", pt: "3 estrelas na memória", en: "3 stars in memory", es: "3 estrellas en memoria", test: s => s.mem3 >= 1 },
+  { id: "mem3s", cat: "mem", n: 2, icon: "🧠", pt: "3 estrelas na memória", en: "3 stars in memory", es: "3 estrellas en memoria", test: s => s.mem3 >= 1 },
   { id: "memPerf", cat: "mem", n: 3, icon: "🎴", pt: "Memória sem errar par", en: "Memory with no wasted move", es: "Memoria sin fallar", test: s => s.memPerfect >= 1 },
 
   /* --- quebra-cabeça --- */

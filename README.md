@@ -637,6 +637,12 @@ estava a bandejinha de peças, e não por cima dele — compacto, com o troféu
 ao lado do elogio e os dois botões na mesma linha, para caber sem rolar. A criança montou a figura;
 tirar a figura dela bem na hora em que ficou pronta era tirar o prêmio.
 
+**Os seis têm o mesmo ícone, a peça 🧩** (v1.6.1). Quem ainda não lê escolhe o
+jogo pelo desenho, e a peça é o que diz "quebra-cabeça" em qualquer área. Antes
+cada um tinha o ícone do tema (🖼️, 🦓, 🔠…), e a peça estava na Memória das
+Formas e no Problema do Dia — a criança pequena tocava na peça e caía no jogo
+errado. Agora a memória de formas é 🃏, como a de palavras, e o problema é 🤔.
+
 Estrelas pelo tempo, recorde por imagem e nível, e montar de novo depois das
 três estrelas é de graça. A ficha do responsável conta as partidas na coluna 🧩.
 
